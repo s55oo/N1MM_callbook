@@ -411,7 +411,13 @@ def main():
     ok &= check("countdown: time only rejected", cb.parse_contest_start("17:30"), None)
     ok &= check("countdown: blank rejected", cb.parse_contest_start(""), None)
     w = lambda dt: (cb.countdown_word(t0, t0 + dt) or (None,))[0]
-    ok &= check("countdown: -3.5 s nothing", w(-3.5), None)
+    ok &= check("countdown: -60.5 s nothing", w(-60.5), None)
+    ok &= check("countdown: -60.0 s counts 60", w(-60.0), "60")
+    ok &= check("countdown: -59.5 s still 60", w(-59.5), "60")
+    ok &= check("countdown: -30.0 s counts 30", w(-30.0), "30")
+    ok &= check("countdown: -11.0 s white", cb.countdown_word(t0, t0 - 11.0)[1], cb.TEXT_DEFAULT)
+    ok &= check("countdown: -10.0 s yellow", cb.countdown_word(t0, t0 - 10.0)[1], cb.TEXT_PARTIAL)
+    ok &= check("countdown: -3.5 s counts 4", w(-3.5), "4")
     ok &= check("countdown: -3.0 s READY", w(-3.0), "READY")
     ok &= check("countdown: -2.5 s READY", w(-2.5), "READY")
     ok &= check("countdown: -2.0 s STEADY", w(-2.0), "STEADY")
@@ -422,8 +428,11 @@ def main():
     ok &= check("countdown: no start set", cb.countdown_word(None, 0), None)
     cd = make(cb.CallbookApp)
     cd.current = ""
-    cd._contest_start = time.time() + 2.5
+    cd._contest_start = time.time() + 42.5
     cd._cd_word = None
+    cd._countdown_tick()
+    ok &= check("countdown tick: shows the seconds", cd.canvas.text, "43")
+    cd._contest_start = time.time() + 2.5
     cd._countdown_tick()
     ok &= check("countdown tick: shows READY", cd.canvas.text, "READY")
     cd._contest_start = time.time() + 0.5

@@ -1,6 +1,6 @@
 # Callbooker – contest callbook for HF and VHF
 
-> **Version:** 1.28 · Made by **S55OO** with AI assistance.
+> **Version:** 1.29 · Made by **S55OO** with AI assistance.
 > · **Public domain** – see [LICENSE](LICENSE).
 
 A compact always-on-top window that listens to your logger's UDP broadcast
@@ -249,9 +249,10 @@ update_check=yes
 # exe stays as Callbooker_<old version>.exe). no = only when you click ?:
 update_auto=yes
 
-# Contest start countdown: READY / STEADY / GO on the big display in the
-# last 3 seconds before this local date + time (right-click menu does the
-# same and wins over this line; empty = off):
+# Contest start countdown on the big display before this local date + time:
+# the seconds from 60 down to 4 (yellow for the last 10), then READY /
+# STEADY / GO (right-click menu does the same and wins over this line;
+# empty = off):
 # contest_start=2026-11-14 17:30
 
 # Error log: unexpected errors go to Callbooker.log next to this file
@@ -432,8 +433,10 @@ last `RadioInfo`; it is `null` for VHFCtest4WIN.
   on) or *Automatic (default)* for the HF/VHF view per callsign. The
   choice is remembered in `Callbooker_window.json`.
 - **Contest start countdown:** right-click → *Contest start...* (or
-  `contest_start=` in the .cfg) – READY / STEADY / GO in the last 3 seconds
-  before the start (local time, full date + time).
+  `contest_start=` in the .cfg) – counts the last **60 seconds** before the
+  start on the big display (60, 59 … 4; yellow for the last 10), then
+  READY / STEADY / GO (local time, full date + time). Lookups show again one
+  second after the start.
 - **Test sources now** (right-click): checks QRZ / QRZCQ / HamQTH right
   away; see `Callbooker_sources.log` for the history.
 - **Check update** (title row, also in the right-click menu) asks GitHub
@@ -550,6 +553,10 @@ Callbooker replaces the earlier separate apps (`n1mm_callbook` for HF,
 `VHFcallbook` for VHF, and before that `n1mm_VHFcallbook` /
 `VHFctest4WinCallbook`). All of their features are in `Callbooker` 1.25.
 
+- **1.29** – **contest start countdown from 60 seconds.** The big display now
+  counts the last minute before the contest start – 60, 59 … 4 (white, yellow
+  for the last 10 seconds) – then READY / STEADY / GO as before. Set the start
+  with right-click → *Contest start...* or `contest_start=` in the .cfg.
 - **1.28** – **HamQTH via its official XML service.** With a (free) HamQTH
   account in `Callbooker.cfg` (`hamqth_username=` / `hamqth_password=`) the
   HamQTH column uses HamQTH's XML API - log in once, a session for an hour,

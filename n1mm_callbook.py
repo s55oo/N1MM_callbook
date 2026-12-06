@@ -16,13 +16,14 @@ the paid XML service when credentials are configured, else its public
 Made by S55OO with AI assistance.
 """
 
-__version__ = "1.28"
+__version__ = "1.29"
 
 import argparse
 import functools
 import gzip
 import http.client
 import json
+import math
 import os
 import random
 import re
@@ -40,7 +41,7 @@ import xml.etree.ElementTree as ET
 import updater
 from mqtt_client import MqttPublisher, lookup_payload
 
-USER_AGENT = "Mozilla/5.0 Callbooker/1.28"
+USER_AGENT = "Mozilla/5.0 Callbooker/1.29"
 HAMQTH_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"
@@ -1530,9 +1531,12 @@ def run(app_class, config_name, cache_name, description, always_vhfctest=False):
 
 
 # -- contest-start countdown ---------------------------------------------
-# At the configured local start time the big display shows READY / STEADY / GO
-# (one second each): READY from t-3 s, STEADY from t-2 s, GO from t-1 s,
-# held until one second after the start.
+# Before the configured local start time the big display counts down the
+# seconds from t-60 s (60, 59 ... 4; white, yellow for the last 10), then
+# READY / STEADY / GO (one second each): READY from t-3 s, STEADY from t-2 s,
+# GO from t-1 s, held until one second after the start.
+COUNTDOWN_FROM = 60.0  # seconds before the start when the count begins
+COUNTDOWN_LATE = 10.0  # the last seconds of the count turn yellow
 COUNTDOWN_WORDS = (
     # (from t seconds, word, colour)
     (-3.0, "READY", "#ff6b6b"),
@@ -1558,12 +1562,16 @@ def parse_contest_start(text):
 
 def countdown_word(start_epoch, now):
     """The (word, colour) to show at *now* for a contest start, or None
-    outside the READY..GO window."""
+    outside the countdown (t-60 s .. t+1 s). Before READY the word is the
+    whole seconds left, e.g. "60" at t-60.0 and "4" at t-3.5."""
     if start_epoch is None:
         return None
     t = now - start_epoch
-    if t < COUNTDOWN_WORDS[0][0] or t >= COUNTDOWN_END:
+    if t < -COUNTDOWN_FROM or t >= COUNTDOWN_END:
         return None
+    if t < COUNTDOWN_WORDS[0][0]:
+        left = int(math.ceil(-t))
+        return str(left), (TEXT_PARTIAL if left <= COUNTDOWN_LATE else TEXT_DEFAULT)
     shown = None
     for from_t, word, colour in COUNTDOWN_WORDS:
         if t >= from_t:
